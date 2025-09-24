@@ -50,4 +50,48 @@ class PdfController extends Controller
             'total' => 250000,
         ];
     }
+
+
+    public function laporan()
+    {
+        $mpdf = new Mpdf(['format' => 'A4-L']); // default landscape
+
+        // Data contoh
+        $tanggal = [
+            '02-08-2025',
+            '04-08-2025',
+            '05-08-2025',
+            '06-08-2025',
+            '07-08-2025',
+            '08-08-2025',
+            '09-08-2025',
+            '10-08-2025',
+        ];
+
+        $data = [
+            ['nama' => 'Budi', 'harga' => [1000, 2000, 1500, 3000, 2500, 4000, 1800, 2200]],
+            ['nama' => 'Siti', 'harga' => [1200, 2100, 1700, 2900, 2700, 4100, 1900, 2300]],
+            ['nama' => 'Agus', 'harga' => [1300, 2200, 1600, 2800, 2600, 4200, 2000, 2400]],
+        ];
+
+        // Bagi tanggal per 3 kolom
+        $chunkTanggal = array_chunk($tanggal, 3);
+
+        foreach ($chunkTanggal as $index => $tglGroup) {
+            if ($index > 0) {
+                $mpdf->AddPage('L'); // tambah halaman baru
+            }
+
+            $html = view('pdf.lampiran-chunk', [
+                'tglGroup' => $tglGroup,
+                'data' => $data,
+                'allTanggal' => $tanggal,
+                'offset' => $index * 3
+            ])->render();
+
+            $mpdf->WriteHTML($html);
+        }
+
+        return $mpdf->Output('laporan.pdf', 'I');
+    }
 }
